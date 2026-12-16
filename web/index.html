@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>SubnetScope — Bittensor subnet health</title>
+<style>body{font-family:system-ui;margin:2rem;background:#0d1117;color:#e6edf3}
+table{border-collapse:collapse;width:100%}td,th{padding:.4rem .6rem;border-bottom:1px solid #30363d;text-align:left}
+.bar{height:8px;background:#30363d;border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:#3fb950}
+.flag{color:#f0883e;font-size:.85em}input{background:#161b22;color:#e6edf3;border:1px solid #30363d;padding:.4rem;border-radius:6px}</style>
+<h1>SubnetScope</h1><p id="meta"></p><input id="q" placeholder="filter subnet name / netuid">
+<table><thead><tr><th>SN</th><th>Name</th><th>Health</th><th></th><th>Active</th><th>Validators</th><th>Anomaly flags</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<script>
+fetch('data.json').then(r=>r.json()).then(d=>{
+ document.getElementById('meta').textContent='Live Finney snapshot at block '+d.block+' · '+d.rows.length+' subnets · score = activity 25 + validators 25 + incentive spread 20 + freshness 15 + emission 15';
+ const tb=document.getElementById('rows');
+ const draw=q=>{tb.innerHTML=d.rows.filter(r=>!q||r.name.toLowerCase().includes(q)||String(r.netuid)===q)
+  .map(r=>`<tr><td>${r.netuid}</td><td>${r.name}</td><td>${r.score}</td>
+   <td style="width:140px"><div class="bar"><i style="width:${r.score}%"></i></div></td>
+   <td>${r.active_count}/${r.n_uids}</td><td>${r.validator_count}</td>
+   <td class="flag">${r.flags.join('<br>')||'—'}</td></tr>`).join('')};
+ draw('');document.getElementById('q').oninput=e=>draw(e.target.value.toLowerCase());
+});
+</script>
